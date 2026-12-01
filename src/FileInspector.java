@@ -1,19 +1,61 @@
 import javax.swing.*;
-import java.io.File;
+import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static java.nio.file.StandardOpenOption.CREATE;
+
 public class FileInspector {
-    static void main(){
-        String fileName = " ";
-        int lineCount = 0;
-        int wordCount = 0;
-        int charCount = 0;
+   public static void main(String[] args) {
+       JFileChooser chooser = new JFileChooser();
+       File selectedFile;
+       String rec = "";
+       String[] words;
+       int lineCnt = 0;
+       int wordCnt = 0;
+       int charCnt = 0;
+
+       try {
+           File workingDir = new File(System.getProperty("user.dir"));
+           chooser.setCurrentDirectory(workingDir);
+
+           if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
+               selectedFile = chooser.getSelectedFile();
+               Path file = selectedFile.toPath();
 
 
+               InputStream in = new BufferedInputStream(Files.newInputStream(file, CREATE));
 
-        File workDir = new File(System.getProperty("user.dir"));
+               BufferedReader reader = new BufferedReader(new InputStreamReader(in));
 
-        try {
-            JFileChooser chooser = new JFileChooser(System.getProperty("user.dir"));
-        }catch(Exception e){}
-    }
+               while (reader.ready()) {
+                   rec = reader.readLine();
+
+                   lineCnt++;
+                   charCnt += rec.length();
+                   words = rec.split(" ");
+                   wordCnt += words.length;
+
+                   System.out.printf("\nLine %4d %-60s ", lineCnt, rec);
+               }
+
+               reader.close();
+               System.out.println("\n\nFile read!!");
+               System.out.println("The file named: " + selectedFile.getName() + " has");
+               System.out.println(lineCnt + " Lines,");
+               System.out.println(charCnt + " Characters, and");
+               System.out.println(wordCnt + " Words");
+           } else {
+               System.out.println("No file selected!! ....exiting \nPlease rerun program.");
+           }
+
+
+       } catch (FileNotFoundException e) {
+           System.out.println("File not found!!");
+           e.printStackTrace();
+       } catch (IOException e) {
+           e.printStackTrace();
+       }
+   }
 }
 
